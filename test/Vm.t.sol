@@ -9,10 +9,10 @@ import {Vm, VmSafe} from "../src/Vm.sol";
 // added to or removed from Vm or VmSafe.
 contract VmTest is Test {
     function test_VmInterfaceId() public pure {
-        assertEq(type(Vm).interfaceId, bytes4(0x13541ca2), "Vm");
+        assertEq(type(Vm).interfaceId, bytes4(0x4f4e3c34), "Vm");
     }
 
     function test_VmSafeInterfaceId() public pure {
-        assertEq(type(VmSafe).interfaceId, bytes4(0x51b4d304), "VmSafe");
+        assertEq(type(VmSafe).interfaceId, bytes4(0x77750ae1), "VmSafe");
     }
 }
