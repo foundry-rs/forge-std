@@ -21,6 +21,16 @@ interface VmSafe {
         RecurrentPrank
     }
 
+    /// The opcode used for an expected call.
+    enum CallKind {
+        // CALL.
+        Call,
+        // DELEGATECALL.
+        DelegateCall,
+        // STATICCALL.
+        StaticCall
+    }
+
     /// The kind of account access that occurred.
     enum AccountAccessKind {
         // The account was called.
@@ -651,6 +661,34 @@ interface VmSafe {
     /// Signs `digest` with `privateKey` using the secp256r1 curve.
     function signP256(uint256 privateKey, bytes32 digest) external pure returns (bytes32 r, bytes32 s);
 
+    /// Signs human-readable typed data `jsonData` following the EIP-712 standard with `privateKey`
+    /// using the secp256k1 curve.
+    /// `jsonData` uses the JSON format of `eth_signTypedData_v4`, like `eip712HashTypedData`.
+    function signTypedData(uint256 privateKey, string calldata jsonData)
+        external
+        pure
+        returns (uint8 v, bytes32 r, bytes32 s);
+
+    /// Signs human-readable typed data `jsonData` following the EIP-712 standard with signer
+    /// provided to script using the secp256k1 curve.
+    /// The wallet backend controls what the device displays. The Ledger backend signs the domain
+    /// separator and message hash and may require blind signing.
+    /// If `--sender` is provided, the signer with provided address is used, otherwise,
+    /// if exactly one signer is provided to the script, that signer is used.
+    /// Raises error if signer passed through `--sender` does not match any unlocked signers or
+    /// if `--sender` is not provided and not exactly one signer is passed to the script.
+    function signTypedData(string calldata jsonData) external pure returns (uint8 v, bytes32 r, bytes32 s);
+
+    /// Signs human-readable typed data `jsonData` following the EIP-712 standard with signer
+    /// provided to script using the secp256k1 curve.
+    /// The wallet backend controls what the device displays. The Ledger backend signs the domain
+    /// separator and message hash and may require blind signing.
+    /// Raises error if none of the signers passed into the script have provided address.
+    function signTypedData(address signer, string calldata jsonData)
+        external
+        pure
+        returns (uint8 v, bytes32 r, bytes32 s);
+
     /// Signs `digest` with `privateKey` on the secp256k1 curve, using the given `nonce`
     /// as the raw ephemeral k value in ECDSA (instead of deriving it deterministically).
     function signWithNonceUnsafe(uint256 privateKey, bytes32 digest, uint256 nonce)
@@ -948,6 +986,16 @@ interface VmSafe {
     /// Returns an array of `StorageAccess` from current `vm.stateStateDiffRecording` session
     function getStorageAccesses() external view returns (StorageAccess[] memory storageAccesses);
 
+    /// Returns the storage location of the specified variable: its base slot, the byte offset of
+    /// the value within that slot, and its size in bytes, as given by the storage layout.
+    /// `variableName` is the variable's name, or `<namespace>.<field>` for a field of an ERC-7201
+    /// namespace. Works for every storage encoding. For mappings and dynamic arrays the returned
+    /// slot is the base slot used to derive the location of their entries.
+    function getStorageSlot(address target, string calldata variableName)
+        external
+        view
+        returns (uint256 slot, uint256 offset, uint256 numberOfBytes);
+
     /// Returns an array of storage slots occupied by the specified variable.
     function getStorageSlots(address target, string calldata variableName)
         external
@@ -1185,6 +1233,18 @@ interface VmSafe {
     /// artifact in the form of <path>:<contract>:<version> or <path>:<contract>:<profile> where <contract> and
     /// <version>/<profile> parts are optional.
     function getDeployedCode(string calldata artifactPath) external view returns (bytes memory runtimeBytecode);
+
+    /// Returns the deployment whose recorded `vm.label` is `label` on the current `chainId`.
+    /// Looks in the most recent broadcast on that chain, from any script, with a confirmed deployment carrying that label, including contracts created by other contracts.
+    /// Later broadcasts without a receipt for that label, such as an interrupted redeploy, are skipped, so the previous deployment is returned.
+    /// Reverts if no deployment has the label, or if several deployments in that broadcast share it.
+    function getDeploymentByLabel(string calldata label) external view returns (address deployedAddress);
+
+    /// Returns the deployment whose recorded `vm.label` is `label` on `chainId`.
+    /// Looks in the most recent broadcast on that chain, from any script, with a confirmed deployment carrying that label, including contracts created by other contracts.
+    /// Later broadcasts without a receipt for that label, such as an interrupted redeploy, are skipped, so the previous deployment is returned.
+    /// Reverts if no deployment has the label, or if several deployments in that broadcast share it.
+    function getDeploymentByLabel(string calldata label, uint64 chainId) external view returns (address deployedAddress);
 
     /// Returns the most recent deployment for the current `chainId`.
     function getDeployment(string calldata contractName) external view returns (address deployedAddress);
@@ -2182,6 +2242,11 @@ interface VmSafe {
     /// Suspends execution of the main thread for `duration` milliseconds.
     function sleep(uint256 duration) external;
 
+    /// Returns the current forge verbosity level (`-v` / `-vv` / …).
+    /// Matches `foundry_common::shell::verbosity()`: higher values enable more detail
+    /// (traces, stack dumps, etc.). Quiet mode does not change this value.
+    function verbosity() external view returns (uint8 level);
+
     // ======== Toml ========
 
     /// Checks if `key` exists in a TOML table.
@@ -2658,6 +2723,12 @@ interface Vm is VmSafe {
     /// attempted.
     function mockFunction(address callee, address target, bytes calldata data) external;
 
+    /// Sets `tx.gasprice` for the next call or create at this call depth only, restoring the previous
+    /// gas price once it returns, even if it reverts.
+    /// Like a configured `gas_price`, it applies below `vm.txGasPrice`: an override set before or
+    /// during the call takes precedence and persists after it.
+    function nextCallGasPrice(uint256 newGasPrice) external;
+
     /// Utility cheatcode to remove any EIP-2930 access list set by `accessList` cheatcode.
     function noAccessList() external;
 
@@ -2941,6 +3012,10 @@ interface Vm is VmSafe {
 
     /// Expects given number of calls to an address with the specified `msg.value`, gas, and calldata.
     function expectCall(address callee, uint256 msgValue, uint64 gas, bytes calldata data, uint64 count) external;
+
+    /// Expects a call of the specified kind to an address with the specified calldata.
+    /// Calldata can either be a strict or a partial match.
+    function expectCall(CallKind kind, address callee, bytes calldata data) external;
 
     /// Expects the deployment of the specified bytecode by the specified address using the CREATE opcode
     function expectCreate(bytes calldata bytecode, address deployer) external;
