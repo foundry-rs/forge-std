@@ -11,8 +11,9 @@ on:
 
 env:
   SOLC_MINIMUM: "0.8.13"
-  SOLC_LATEST: "0.8.35"
-  SOLC_PRERELEASE: "0.9.0-pre.1"
+  SOLC_LATEST_0_8: "0.8.38"
+  SOLC_LATEST: "0.9.0"
+  SOLC_PRERELEASE: ""
 
 jobs:
   build-matrix:
@@ -26,6 +27,7 @@ jobs:
       - id: generate
         run: |
           MINIMUM="${{ env.SOLC_MINIMUM }}"
+          LATEST_0_8="${{ env.SOLC_LATEST_0_8 }}"
           LATEST="${{ env.SOLC_LATEST }}"
           PRERELEASE="${{ env.SOLC_PRERELEASE }}"
           matrix='{"include":['
@@ -35,6 +37,8 @@ jobs:
               "--via-ir" \
               "--use solc:${LATEST}" \
               "--use solc:${LATEST} --via-ir" \
+              "--use solc:${LATEST_0_8}" \
+              "--use solc:${LATEST_0_8} --via-ir" \
               "--use solc:${MINIMUM}" \
               "--use solc:${MINIMUM} --via-ir"
             do
