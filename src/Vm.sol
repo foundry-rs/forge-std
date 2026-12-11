@@ -28,7 +28,9 @@ interface VmSafe {
         // DELEGATECALL.
         DelegateCall,
         // STATICCALL.
-        StaticCall
+        StaticCall,
+        // CALLCODE.
+        CallCode
     }
 
     /// The kind of account access that occurred.
