@@ -45,6 +45,18 @@ contract StdStorageTest is Test {
         assertEq(test.exists(), 100);
     }
 
+    function test_StorageCheckedWritePreservesTransientSlot() public {
+        // exists() reads persistent slot zero.
+        bytes32 slot = bytes32(0);
+        bytes32 transientValue = bytes32(uint256(42));
+        vm.storeTransient(address(test), slot, transientValue);
+
+        stdstore.target(address(test)).sig(test.exists.selector).checked_write(100);
+
+        assertEq(test.exists(), 100);
+        assertEq(vm.loadTransient(address(test), slot), transientValue);
+    }
+
     function test_StorageCheckedWriteSignedIntegerHidden() public {
         stdstore.target(address(test)).sig(test.hidden.selector).checked_write_int(-100);
         assertEq(int256(uint256(test.hidden())), -100);
