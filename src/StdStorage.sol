@@ -344,13 +344,24 @@ library stdStorageSafe {
         return (int256(value) << shift) >> shift;
     }
 
+    function _getMappingKeyAndParent(StdStorage storage self)
+        private
+        returns (bool found, bytes32 key, bytes32 parentSlot)
+    {
+        vm.startMappingRecording();
+        bytes32 child = bytes32(find(self, false).slot - self._depth);
+        (found, key, parentSlot) = vm.getMappingKeyAndParentOf(self._target, child);
+        if (!found) {
+            // A cached find skips the getter, so the mapping access may not have been recorded.
+            callTargetRaw(self);
+            (found, key, parentSlot) = vm.getMappingKeyAndParentOf(self._target, child);
+        }
+        clear(self);
+    }
+
     /// @notice Returns the parent mapping slot index and the key used to reach the found slot.
     function parent(StdStorage storage self) internal returns (uint256, bytes32) {
-        address who = self._target;
-        uint256 field_depth = self._depth;
-        vm.startMappingRecording();
-        uint256 child = find(self, true).slot - field_depth;
-        (bool found, bytes32 key, bytes32 parent_slot) = vm.getMappingKeyAndParentOf(who, bytes32(child));
+        (bool found, bytes32 key, bytes32 parent_slot) = _getMappingKeyAndParent(self);
         if (!found) {
             revert(
                 "stdStorage parent(StdStorage): Cannot find parent. Make sure you give a slot and startMappingRecording() has been called."
@@ -362,13 +373,8 @@ library stdStorageSafe {
     /// @notice Returns the root mapping slot index by traversing the mapping parent chain.
     function root(StdStorage storage self) internal returns (uint256) {
         address who = self._target;
-        uint256 field_depth = self._depth;
-        vm.startMappingRecording();
-        uint256 child = find(self, true).slot - field_depth;
-        bool found;
         bytes32 root_slot;
-        bytes32 parent_slot;
-        (found,, parent_slot) = vm.getMappingKeyAndParentOf(who, bytes32(child));
+        (bool found,, bytes32 parent_slot) = _getMappingKeyAndParent(self);
         if (!found) {
             revert(
                 "stdStorage root(StdStorage): Cannot find parent. Make sure you give a slot and startMappingRecording() has been called."

@@ -191,6 +191,24 @@ contract StdStorageTest is Test {
         assertEq(uint256(1), slot);
     }
 
+    function test_StorageMapParentAfterFind() public {
+        stdstore.target(address(test)).sig(test.map_addr.selector).with_key(address(this)).find();
+        (uint256 slot, bytes32 key) =
+            stdstore.target(address(test)).sig(test.map_addr.selector).with_key(address(this)).parent();
+        assertEq(slot, 1);
+        assertEq(key, bytes32(uint256(uint160(address(this)))));
+    }
+
+    function test_StorageDeepMapRootAfterFind() public {
+        stdstore.target(address(test)).sig(test.deep_map.selector).with_key(address(this)).with_key(address(1)).find();
+        uint256 slot = stdstore.target(address(test))
+            .sig(test.deep_map.selector)
+            .with_key(address(this))
+            .with_key(address(1))
+            .root();
+        assertEq(slot, 5);
+    }
+
     function test_StorageMapUintFound() public {
         uint256 slot = stdstore.target(address(test)).sig(test.map_uint.selector).with_key(100).find();
         assertEq(uint256(keccak256(abi.encode(100, uint256(2)))), slot);
