@@ -27,6 +27,9 @@ contract StdChainsTest is Test {
         assertEq(getChain(1).rpcUrl, "https://ethereum.reth.rs/rpc");
         assertEq(getChain("optimism_sepolia").rpcUrl, "https://sepolia.optimism.io/");
         assertEq(getChain("arbitrum_one_sepolia").rpcUrl, "https://sepolia-rollup.arbitrum.io/rpc/");
+        assertEq(getChain(138).name, "Defi Oracle Meta Mainnet");
+        assertEq(getChain(138).chainAlias, "defi_oracle_meta");
+        assertEq(getChain(138).rpcUrl, "https://rpc.d-bis.org");
 
         // Environment variables should be the next fallback
         assertEq(getChain("arbitrum_nova").rpcUrl, "https://nova.arbitrum.io/rpc");

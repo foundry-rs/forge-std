@@ -230,6 +230,9 @@ abstract contract StdChains {
             ChainData("BNB Smart Chain Testnet", 97, "https://rpc.ankr.com/bsc_testnet_chapel")
         );
         _setChainWithDefaultRpcUrl("gnosis_chain", ChainData("Gnosis Chain", 100, "https://rpc.gnosischain.com"));
+        _setChainWithDefaultRpcUrl(
+            "defi_oracle_meta", ChainData("Defi Oracle Meta Mainnet", 138, "https://rpc.d-bis.org")
+        );
         _setChainWithDefaultRpcUrl("moonbeam", ChainData("Moonbeam", 1284, "https://rpc.api.moonbeam.network"));
         _setChainWithDefaultRpcUrl(
             "moonriver", ChainData("Moonriver", 1285, "https://rpc.api.moonriver.moonbeam.network")
