@@ -290,7 +290,45 @@ contract StdCheatsTest is Test {
         string memory root = vm.projectRoot();
         string memory path = string.concat(root, "/test/fixtures/broadcast.log.json");
         Receipt[] memory receipts = readReceipts(path);
-        receipts;
+        assertEq(receipts.length, 7);
+        assertEq(receipts[5].logs[0].transactionIndex, 1);
+        assertEq(receipts[5].logs[0].transactionLogIndex, 0);
+    }
+
+    // Forge 1.11.0 and Anvil. A preceding transaction emitted two logs in the same block.
+    function test_ReadReceiptWithBroadcastLogs() public view {
+        string memory path = string.concat(vm.projectRoot(), "/test/fixtures/broadcast-receipts.json");
+        Receipt memory receipt = readReceipt(path, 1);
+        assertEq(receipt.contractAddress, address(0));
+        assertEq(receipt.to, 0x5FbDB2315678afecb367f032d93F642f64180aa3);
+        assertEq(receipt.status, 1);
+        assertEq(receipt.gasUsed, 24165);
+        assertEq(receipt.cumulativeGasUsed, 48330);
+        assertEq(receipt.logs.length, 2);
+
+        ReceiptLog memory first = receipt.logs[0];
+        assertEq(first.logAddress, receipt.to);
+        assertEq(first.topics[0], keccak256("Recorded(uint256,uint256)"));
+        assertEq(first.topics[1], bytes32(uint256(7)));
+        assertEq(first.data, abi.encode(uint256(42)));
+        assertEq(first.logIndex, 2);
+        assertEq(first.transactionIndex, 1);
+        assertEq(first.transactionLogIndex, 0);
+        assertEq(receipt.logs[1].topics[0], keccak256("Completed(uint256)"));
+        assertEq(receipt.logs[1].data, hex"");
+        assertEq(receipt.logs[1].logIndex, 3);
+        assertEq(receipt.logs[1].transactionLogIndex, 1);
+    }
+
+    function test_ReadReceiptsWithBroadcastLogs() public view {
+        string memory path = string.concat(vm.projectRoot(), "/test/fixtures/broadcast-receipts.json");
+        Receipt[] memory receipts = readReceipts(path);
+        assertEq(receipts.length, 2);
+        assertEq(receipts[0].to, address(0));
+        assertEq(receipts[0].contractAddress, receipts[1].to);
+        assertEq(receipts[0].logs.length, 0);
+        assertEq(abi.encode(receipts[0]), abi.encode(readReceipt(path, 0)));
+        assertEq(abi.encode(receipts[1]), abi.encode(readReceipt(path, 1)));
     }
 
     function test_GasMeteringModifier() public {

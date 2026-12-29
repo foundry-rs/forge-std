@@ -185,6 +185,43 @@ abstract contract StdCheatsSafe {
         bool removed;
     }
 
+    // Current Forge logs may include blockTimestamp and omit transactionLogIndex. Select fields by
+    // name so extra keys do not shift tuple positions, and keep 20- and 32-byte event data dynamic.
+    // Use distinct schema names: the JSON field "address" is named "logAddress" in Solidity.
+    string private constant _BROADCAST_RECEIPT_TYPE = "StdCheatsReceiptJson(bytes32 blockHash,uint256 blockNumber,"
+        "string contractAddress,uint256 cumulativeGasUsed,uint256 effectiveGasPrice,address from,uint256 gasUsed,"
+        "StdCheatsLogJson[] logs,bytes logsBloom,uint256 status,string to,bytes32 transactionHash,uint256 transactionIndex)"
+        "StdCheatsLogJson(address address,bytes32 blockHash,uint256 blockNumber,bytes data,uint256 logIndex,"
+        "bool removed,bytes32[] topics,bytes32 transactionHash,uint256 transactionIndex)";
+
+    struct _BroadcastReceipt {
+        bytes32 blockHash;
+        uint256 blockNumber;
+        string contractAddress;
+        uint256 cumulativeGasUsed;
+        uint256 effectiveGasPrice;
+        address from;
+        uint256 gasUsed;
+        _BroadcastLog[] logs;
+        bytes logsBloom;
+        uint256 status;
+        string to;
+        bytes32 transactionHash;
+        uint256 transactionIndex;
+    }
+
+    struct _BroadcastLog {
+        address logAddress;
+        bytes32 blockHash;
+        uint256 blockNumber;
+        bytes data;
+        uint256 logIndex;
+        bool removed;
+        bytes32[] topics;
+        bytes32 transactionHash;
+        uint256 transactionIndex;
+    }
+
     struct TxReturn {
         string internalType;
         string value;
@@ -450,6 +487,16 @@ abstract contract StdCheatsSafe {
     /// @notice Reads all transaction receipts from the broadcast artifact at `path`.
     function readReceipts(string memory path) internal view virtual returns (Receipt[] memory) {
         string memory deployData = vm.readFile(path);
+        if (_needsNamedLogDecoding(deployData, ".receipts[*]")) {
+            bytes memory data = vm.parseJsonTypeArray(deployData, ".receipts", _BROADCAST_RECEIPT_TYPE);
+            _BroadcastReceipt[] memory parsed = abi.decode(data, (_BroadcastReceipt[]));
+            RawReceipt[] memory raw = new RawReceipt[](parsed.length);
+            for (uint256 i; i < parsed.length; i++) {
+                raw[i] = _toRawReceipt(parsed[i]);
+            }
+            return rawToConvertedReceipts(raw);
+        }
+
         bytes memory parsedDeployData = vm.parseJson(deployData, ".receipts");
         RawReceipt[] memory rawReceipts = abi.decode(parsedDeployData, (RawReceipt[]));
         return rawToConvertedReceipts(rawReceipts);
@@ -459,9 +506,58 @@ abstract contract StdCheatsSafe {
     function readReceipt(string memory path, uint256 index) internal view virtual returns (Receipt memory) {
         string memory deployData = vm.readFile(path);
         string memory key = string(abi.encodePacked(".receipts[", vm.toString(index), "]"));
+        if (_needsNamedLogDecoding(deployData, key)) {
+            bytes memory data = vm.parseJsonType(deployData, key, _BROADCAST_RECEIPT_TYPE);
+            return rawToConvertedReceipt(_toRawReceipt(abi.decode(data, (_BroadcastReceipt))));
+        }
+
         bytes memory parsedDeployData = vm.parseJson(deployData, key);
         RawReceipt memory rawReceipt = abi.decode(parsedDeployData, (RawReceipt));
         return rawToConvertedReceipt(rawReceipt);
+    }
+
+    // Forge uses the same log schema throughout a broadcast. Check the first log of each nonempty receipt.
+    function _needsNamedLogDecoding(string memory json, string memory key) private view returns (bool) {
+        string memory firstLog = string.concat(key, ".logs[0]");
+        return
+            vm.keyExistsJson(json, firstLog) && !vm.keyExistsJson(json, string.concat(firstLog, ".transactionLogIndex"));
+    }
+
+    // Keep the existing conversion hooks. The named decoder passes numeric fields as 32-byte ABI words.
+    function _toRawReceipt(_BroadcastReceipt memory parsed) private pure returns (RawReceipt memory raw) {
+        raw.blockHash = parsed.blockHash;
+        raw.blockNumber = abi.encode(parsed.blockNumber);
+        raw.contractAddress = _receiptAddress(parsed.contractAddress);
+        raw.cumulativeGasUsed = abi.encode(parsed.cumulativeGasUsed);
+        raw.effectiveGasPrice = abi.encode(parsed.effectiveGasPrice);
+        raw.from = parsed.from;
+        raw.gasUsed = abi.encode(parsed.gasUsed);
+        raw.logsBloom = parsed.logsBloom;
+        raw.status = abi.encode(parsed.status);
+        raw.to = _receiptAddress(parsed.to);
+        raw.transactionHash = parsed.transactionHash;
+        raw.transactionIndex = abi.encode(parsed.transactionIndex);
+        raw.logs = new RawReceiptLog[](parsed.logs.length);
+        for (uint256 i; i < parsed.logs.length; i++) {
+            _BroadcastLog memory entry = parsed.logs[i];
+            RawReceiptLog memory log = raw.logs[i];
+            log.logAddress = entry.logAddress;
+            log.blockHash = entry.blockHash;
+            log.blockNumber = abi.encode(entry.blockNumber);
+            log.data = entry.data;
+            log.logIndex = abi.encode(entry.logIndex);
+            log.removed = entry.removed;
+            log.topics = entry.topics;
+            log.transactionHash = entry.transactionHash;
+            log.transactionIndex = abi.encode(entry.transactionIndex);
+            // logIndex is block-wide. The position in this receipt is transaction-local.
+            log.transactionLogIndex = abi.encode(i);
+        }
+    }
+
+    function _receiptAddress(string memory value) private pure returns (address) {
+        // Typed address parsing rejects JSON null for the destination of a creation or contractAddress of a call.
+        return keccak256(bytes(value)) == keccak256("null") ? address(0) : vm.parseAddress(value);
     }
 
     /// @notice Converts an array of raw receipts to the user-friendly `Receipt` format.
