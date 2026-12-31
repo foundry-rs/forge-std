@@ -56,7 +56,9 @@ abstract contract StdUtils {
         }
     }
 
-    /// @notice Wrapper for `_bound(uint256,uint256,uint256)`.
+    /// @notice Maps an unsigned integer into the inclusive range `[min, max]`.
+    /// @dev Returns `x` unchanged if it is within the range, and wraps it into the range otherwise.
+    ///      Reverts if `min` is greater than `max`.
     /// @param x The unsigned value to bound.
     /// @param min The inclusive lower bound.
     /// @param max The inclusive upper bound.
@@ -91,7 +93,9 @@ abstract contract StdUtils {
         result = y < _INT256_MIN_ABS ? int256(~(_INT256_MIN_ABS - y) + 1) : int256(y - _INT256_MIN_ABS);
     }
 
-    /// @notice Wrapper for `_bound(int256,int256,int256)`.
+    /// @notice Maps a signed integer into the inclusive range `[min, max]`.
+    /// @dev Returns `x` unchanged if it is within the range, and wraps it into the range otherwise.
+    ///      Reverts if `min` is greater than `max`.
     /// @param x The signed value to bound.
     /// @param min The inclusive lower bound.
     /// @param max The inclusive upper bound.

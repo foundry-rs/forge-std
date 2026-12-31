@@ -93,7 +93,8 @@ library LibVariable {
         return "none";
     }
 
-    /// @dev Converts a `TypeKind` enum to its base string representation.
+    /// @dev Converts a `TypeKind` enum to the key of its sub-table in the TOML file, like `uint` in `[mainnet.uint]`.
+    ///      Same as `toString`, except for `uint` and `int` instead of `uint256` and `int256`.
     function toTomlKey(TypeKind self) internal pure returns (string memory) {
         if (self == TypeKind.Bool) return "bool";
         if (self == TypeKind.Address) return "address";
