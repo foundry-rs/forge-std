@@ -414,6 +414,45 @@ contract StdCheatsTest is Test {
         stdCheatsMock.exposedAssumeNotPrecompile(address(0x100));
     }
 
+    function test_AssumeNotPrecompileTempo() external {
+        StdCheatsMock stdCheatsMock = new StdCheatsMock();
+        uint256[2] memory chainIds = [getChain("tempo").chainId, getChain("tempo_moderato").chainId];
+        address[19] memory precompiles = [
+            // TIP-20 tokens: first (pathUSD) and last address with the 12-byte prefix
+            0x20C0000000000000000000000000000000000000,
+            0x20C000000000000000000000FFfffFFFfFfFfFFf,
+            // System precompiles
+            0x403c000000000000000000000000000000000000,
+            0xfeEC000000000000000000000000000000000000,
+            0xDEc0000000000000000000000000000000000000,
+            0x4e4F4E4345000000000000000000000000000000,
+            0xaAAAaaAA00000000000000000000000000000000,
+            0xCccCcCCC00000000000000000000000000000000,
+            0xCcCCCCcC00000000000000000000000000000001,
+            0x20Fc000000000000000000000000000000000000,
+            0xfDC0000000000000000000000000000000000000,
+            0x5165300000000000000000000000000000000000,
+            0x4d50500000000000000000000000000000000000,
+            0xB10C000000000000000000000000000000000000,
+            0x1060000000000000000000000000000000000000,
+            0xC077e00000000000000000000000000000000000,
+            0x5aF2000000000000000000000000000000000000,
+            0x5a56000000000000000000000000000000000000,
+            0xAACC000000000000000000000000000000000000
+        ];
+        for (uint256 i = 0; i < chainIds.length; i++) {
+            for (uint256 j = 0; j < precompiles.length; j++) {
+                vm.expectRevert();
+                stdCheatsMock.exposedAssumeNotPrecompile(precompiles[j], chainIds[i]);
+            }
+            // Neighbors of the TIP-20 range are not precompiles.
+            stdCheatsMock.exposedAssumeNotPrecompile(0x20BFFfFfFFffFFFFFFfFFFFFfFfFFfFFfffFFfFf, chainIds[i]);
+            stdCheatsMock.exposedAssumeNotPrecompile(0x20c0000000000000000000010000000000000000, chainIds[i]);
+        }
+        // Tempo precompiles are allowed on other chains.
+        stdCheatsMock.exposedAssumeNotPrecompile(0x20C0000000000000000000000000000000000000, 1);
+    }
+
     function testFuzz_AssumeNotForgeAddress(address addr) external pure {
         assumeNotForgeAddress(addr);
         assertTrue(
@@ -520,6 +559,10 @@ contract StdCheatsMock is StdCheats {
     function exposedAssumeNotPrecompile(address addr) external pure {
         assumeNotPrecompile(addr);
     }
+
+    function exposedAssumeNotPrecompile(address addr, uint256 chainId) external pure {
+        assumeNotPrecompile(addr, chainId);
+    }
 }
 
 contract StdCheatsForkTest is Test {
@@ -576,12 +619,12 @@ contract StdCheatsForkTest is Test {
     }
 }
 
-/// @dev https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48#readProxyContract
+/// @dev https://etherscan.io/token/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48#readProxyContract
 interface USDCLike {
     function isBlacklisted(address) external view returns (bool);
 }
 
-/// @dev https://etherscan.io/token/0xdac17f958d2ee523a2206206994597c13d831ec7#readContract
+/// @dev https://etherscan.io/token/0xdAC17F958D2ee523a2206206994597C13D831ec7#readContract
 interface USDTLike {
     function isBlackListed(address) external view returns (bool);
 }
