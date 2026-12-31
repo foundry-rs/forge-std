@@ -342,6 +342,27 @@ abstract contract StdCheatsSafe {
             vm.assume(addr < address(0x0100000000000000000000000000000000000000) || addr > address(0x01000000000000000000000000000000000000ff));
             vm.assume(addr < address(0x0200000000000000000000000000000000000000) || addr > address(0x02000000000000000000000000000000000000FF));
             vm.assume(addr < address(0x0300000000000000000000000000000000000000) || addr > address(0x03000000000000000000000000000000000000Ff));
+        } else if (chainId == 4217 || chainId == 42431) {
+            // TIP-20 tokens: https://github.com/tempoxyz/tempo/blob/7544ace81b3f12fe9dc65dcf2e81bce28049cdb9/crates/primitives/src/address.rs#L5-L14
+            vm.assume(addr < address(0x20C0000000000000000000000000000000000000) || addr > address(0x20C000000000000000000000FFfffFFFfFfFfFFf));
+            // System precompiles: https://github.com/tempoxyz/tempo/blob/7544ace81b3f12fe9dc65dcf2e81bce28049cdb9/crates/contracts/src/precompiles/mod.rs#L45-L89
+            vm.assume(addr != address(0x403c000000000000000000000000000000000000)); // TIP403Registry
+            vm.assume(addr != address(0xfeEC000000000000000000000000000000000000)); // TipFeeManager
+            vm.assume(addr != address(0xDEc0000000000000000000000000000000000000)); // StablecoinDEX
+            vm.assume(addr != address(0x4e4F4E4345000000000000000000000000000000)); // Nonce
+            vm.assume(addr != address(0xaAAAaaAA00000000000000000000000000000000)); // AccountKeychain
+            vm.assume(addr != address(0xCccCcCCC00000000000000000000000000000000)); // ValidatorConfig
+            vm.assume(addr != address(0xCcCCCCcC00000000000000000000000000000001)); // ValidatorConfigV2
+            vm.assume(addr != address(0x20Fc000000000000000000000000000000000000)); // TIP20Factory
+            vm.assume(addr != address(0xfDC0000000000000000000000000000000000000)); // AddressRegistry
+            vm.assume(addr != address(0x5165300000000000000000000000000000000000)); // SignatureVerifier
+            vm.assume(addr != address(0x4d50500000000000000000000000000000000000)); // TIP20ChannelReserve
+            vm.assume(addr != address(0xB10C000000000000000000000000000000000000)); // ReceivePolicyGuard
+            vm.assume(addr != address(0x1060000000000000000000000000000000000000)); // StorageCredits
+            vm.assume(addr != address(0xC077e00000000000000000000000000000000000)); // CurrentCommittee
+            vm.assume(addr != address(0x5aF2000000000000000000000000000000000000)); // ZoneFactory
+            vm.assume(addr != address(0x5a56000000000000000000000000000000000000)); // ZoneVerifier
+            vm.assume(addr != address(0xAACC000000000000000000000000000000000000)); // ConfigurableAccount
         }
         // forgefmt: disable-end
     }
