@@ -405,7 +405,8 @@ contract StdConfig {
     // -- SETTER FUNCTIONS (SINGLE VALUES) -------------------------------------
 
     /// @notice Sets a boolean value for a given key and chain ID.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(uint256 chainId, string memory key, bool value) public {
         Type memory ty = Type(TypeKind.Bool, false);
         _ensureTypeConsistency(chainId, key, ty);
@@ -414,13 +415,15 @@ contract StdConfig {
     }
 
     /// @notice Sets a boolean value for a given key on the current chain.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(string memory key, bool value) public {
         set(vm.getChainId(), key, value);
     }
 
     /// @notice Sets an address value for a given key and chain ID.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(uint256 chainId, string memory key, address value) public {
         Type memory ty = Type(TypeKind.Address, false);
         _ensureTypeConsistency(chainId, key, ty);
@@ -429,13 +432,15 @@ contract StdConfig {
     }
 
     /// @notice Sets an address value for a given key on the current chain.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(string memory key, address value) public {
         set(vm.getChainId(), key, value);
     }
 
     /// @notice Sets a bytes32 value for a given key and chain ID.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(uint256 chainId, string memory key, bytes32 value) public {
         Type memory ty = Type(TypeKind.Bytes32, false);
         _ensureTypeConsistency(chainId, key, ty);
@@ -444,13 +449,15 @@ contract StdConfig {
     }
 
     /// @notice Sets a bytes32 value for a given key on the current chain.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(string memory key, bytes32 value) public {
         set(vm.getChainId(), key, value);
     }
 
     /// @notice Sets a uint256 value for a given key and chain ID.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(uint256 chainId, string memory key, uint256 value) public {
         Type memory ty = Type(TypeKind.Uint256, false);
         _ensureTypeConsistency(chainId, key, ty);
@@ -459,12 +466,15 @@ contract StdConfig {
     }
 
     /// @notice Sets a uint256 value for a given key on the current chain.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(string memory key, uint256 value) public {
         set(vm.getChainId(), key, value);
     }
 
     /// @notice Sets an int256 value for a given key and chain ID.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(uint256 chainId, string memory key, int256 value) public {
         Type memory ty = Type(TypeKind.Int256, false);
         _ensureTypeConsistency(chainId, key, ty);
@@ -473,12 +483,15 @@ contract StdConfig {
     }
 
     /// @notice Sets an int256 value for a given key on the current chain.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(string memory key, int256 value) public {
         set(vm.getChainId(), key, value);
     }
 
     /// @notice Sets a string value for a given key and chain ID.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(uint256 chainId, string memory key, string memory value) public {
         Type memory ty = Type(TypeKind.String, false);
         _ensureTypeConsistency(chainId, key, ty);
@@ -487,13 +500,15 @@ contract StdConfig {
     }
 
     /// @notice Sets a string value for a given key on the current chain.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(string memory key, string memory value) public {
         set(vm.getChainId(), key, value);
     }
 
     /// @notice Sets a bytes value for a given key and chain ID.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(uint256 chainId, string memory key, bytes memory value) public {
         Type memory ty = Type(TypeKind.Bytes, false);
         _ensureTypeConsistency(chainId, key, ty);
@@ -502,7 +517,8 @@ contract StdConfig {
     }
 
     /// @notice Sets a bytes value for a given key on the current chain.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(string memory key, bytes memory value) public {
         set(vm.getChainId(), key, value);
     }
@@ -510,7 +526,8 @@ contract StdConfig {
     // -- SETTER FUNCTIONS (ARRAYS) --------------------------------------------
 
     /// @notice Sets a boolean array for a given key and chain ID.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(uint256 chainId, string memory key, bool[] memory value) public {
         Type memory ty = Type(TypeKind.Bool, true);
         _ensureTypeConsistency(chainId, key, ty);
@@ -527,13 +544,15 @@ contract StdConfig {
     }
 
     /// @notice Sets a boolean array for a given key on the current chain.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(string memory key, bool[] memory value) public {
         set(vm.getChainId(), key, value);
     }
 
     /// @notice Sets an address array for a given key and chain ID.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(uint256 chainId, string memory key, address[] memory value) public {
         Type memory ty = Type(TypeKind.Address, true);
         _ensureTypeConsistency(chainId, key, ty);
@@ -550,13 +569,15 @@ contract StdConfig {
     }
 
     /// @notice Sets an address array for a given key on the current chain.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(string memory key, address[] memory value) public {
         set(vm.getChainId(), key, value);
     }
 
     /// @notice Sets a bytes32 array for a given key and chain ID.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(uint256 chainId, string memory key, bytes32[] memory value) public {
         Type memory ty = Type(TypeKind.Bytes32, true);
         _ensureTypeConsistency(chainId, key, ty);
@@ -573,13 +594,15 @@ contract StdConfig {
     }
 
     /// @notice Sets a bytes32 array for a given key on the current chain.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(string memory key, bytes32[] memory value) public {
         set(vm.getChainId(), key, value);
     }
 
     /// @notice Sets a uint256 array for a given key and chain ID.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(uint256 chainId, string memory key, uint256[] memory value) public {
         Type memory ty = Type(TypeKind.Uint256, true);
         _ensureTypeConsistency(chainId, key, ty);
@@ -596,13 +619,15 @@ contract StdConfig {
     }
 
     /// @notice Sets a uint256 array for a given key on the current chain.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(string memory key, uint256[] memory value) public {
         set(vm.getChainId(), key, value);
     }
 
     /// @notice Sets a int256 array for a given key and chain ID.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(uint256 chainId, string memory key, int256[] memory value) public {
         Type memory ty = Type(TypeKind.Int256, true);
         _ensureTypeConsistency(chainId, key, ty);
@@ -619,13 +644,15 @@ contract StdConfig {
     }
 
     /// @notice Sets a int256 array for a given key on the current chain.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(string memory key, int256[] memory value) public {
         set(vm.getChainId(), key, value);
     }
 
     /// @notice Sets a string array for a given key and chain ID.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(uint256 chainId, string memory key, string[] memory value) public {
         Type memory ty = Type(TypeKind.String, true);
         _ensureTypeConsistency(chainId, key, ty);
@@ -642,13 +669,15 @@ contract StdConfig {
     }
 
     /// @notice Sets a string array for a given key on the current chain.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(string memory key, string[] memory value) public {
         set(vm.getChainId(), key, value);
     }
 
     /// @notice Sets a bytes array for a given key and chain ID.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(uint256 chainId, string memory key, bytes[] memory value) public {
         Type memory ty = Type(TypeKind.Bytes, true);
         _ensureTypeConsistency(chainId, key, ty);
@@ -665,7 +694,8 @@ contract StdConfig {
     }
 
     /// @notice Sets a bytes array for a given key on the current chain.
-    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+    /// @dev    Sets the cached value in storage and writes the change back to the TOML file if enabled with the
+    ///         constructor's `writeToFile` argument or `writeUpdatesBackToFile`.
     function set(string memory key, bytes[] memory value) public {
         set(vm.getChainId(), key, value);
     }
