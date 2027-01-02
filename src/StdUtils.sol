@@ -5,6 +5,7 @@ import {IMulticall3} from "./interfaces/IMulticall3.sol";
 import {StdConstants} from "./StdConstants.sol";
 import {VmSafe} from "./Vm.sol";
 
+/// @notice Common utility functions for fuzzing, bounding values, address computation, and multicall queries.
 abstract contract StdUtils {
     /*//////////////////////////////////////////////////////////////////////////
                                      CONSTANTS
@@ -199,17 +200,12 @@ abstract contract StdUtils {
         }
     }
 
-    /*//////////////////////////////////////////////////////////////////////////
-                                 PRIVATE FUNCTIONS
-    //////////////////////////////////////////////////////////////////////////*/
-
-    function _addressFromLast20Bytes(bytes32 bytesValue) private pure returns (address) {
-        return address(uint160(uint256(bytesValue)));
-    }
-
     // This section is used to prevent the compilation of console, which shortens the compilation time when console is
     // not used elsewhere. We also trick the compiler into letting us make the console log methods as `pure` to avoid
     // any breaking changes to function signatures.
+    /// @notice Casts an internal `view` log payload function to `pure` to preserve function purity.
+    /// @param fnIn The `view` log payload function to cast.
+    /// @return fnOut The same function reference typed as `pure`.
     function _castLogPayloadViewToPure(function(bytes memory) internal view fnIn)
         internal
         pure
@@ -220,8 +216,18 @@ abstract contract StdUtils {
         }
     }
 
+    /// @notice Sends an ABI-encoded log payload to the console2 precompile via a `pure` wrapper.
+    /// @param payload The ABI-encoded call payload to send.
     function _sendLogPayload(bytes memory payload) internal pure {
         _castLogPayloadViewToPure(_sendLogPayloadView)(payload);
+    }
+
+    /*//////////////////////////////////////////////////////////////////////////
+                                 PRIVATE FUNCTIONS
+    //////////////////////////////////////////////////////////////////////////*/
+
+    function _addressFromLast20Bytes(bytes32 bytesValue) private pure returns (address) {
+        return address(uint160(uint256(bytesValue)));
     }
 
     function _sendLogPayloadView(bytes memory payload) private view {
